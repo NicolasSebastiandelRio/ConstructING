@@ -41,6 +41,11 @@ class _WorksDashboardScreenState extends State<WorksDashboardScreen> {
   /// omite en vez de romper la cabecera).
   String? _usuarioId;
 
+  /// Datos de la sesión que se muestran en el menú de perfil (CU-05).
+  String? _usuarioNombre;
+  String? _usuarioEmail;
+  String? _usuarioRol;
+
   @override
   void initState() {
     super.initState();
@@ -48,13 +53,26 @@ class _WorksDashboardScreenState extends State<WorksDashboardScreen> {
     _cargarUsuarioId();
   }
 
-  /// Lee el usuario de la sesión activa (CU-05) para dirigir la bandeja.
+  /// Lee el usuario de la sesión activa (CU-05) para dirigir la bandeja y
+  /// mostrar sus datos en el menú de perfil.
   Future<void> _cargarUsuarioId() async {
     try {
-      final id = await const FlutterSecureStorage().read(key: 'user_id');
+      const storage = FlutterSecureStorage();
+      final id = await storage.read(key: 'user_id');
+      final nombre = await storage.read(key: 'user_name');
+      final email = await storage.read(key: 'user_email');
+      final rol = await storage.read(key: 'user_role');
       if (!mounted) return;
-      setState(() =>
-          _usuarioId = (id == null || id.trim().isEmpty) ? null : id.trim());
+      setState(() {
+        _usuarioId = (id == null || id.trim().isEmpty) ? null : id.trim();
+        _usuarioNombre = (nombre == null || nombre.trim().isEmpty)
+            ? null
+            : nombre.trim();
+        _usuarioEmail =
+            (email == null || email.trim().isEmpty) ? null : email.trim();
+        _usuarioRol =
+            (rol == null || rol.trim().isEmpty) ? null : rol.trim();
+      });
     } catch (_) {
       // Sin sesión legible (tests o plataforma sin secure storage): la
       // campana no se muestra; el resto de la pantalla sigue igual.
@@ -176,13 +194,27 @@ class _WorksDashboardScreenState extends State<WorksDashboardScreen> {
             PopupMenuButton<String>(
               icon: const Icon(Icons.account_circle_outlined, color: AppTheme.accentGold),
               color: AppTheme.darkSurface,
+              offset: const Offset(0, 48),
               onSelected: (value) {
                 if (value == 'logout') {
                   _confirmLogout(context);
                 }
               },
-              itemBuilder: (_) => const [
+              itemBuilder: (_) => [
+                // CU-05: ficha del usuario de la sesión (mismo menú para
+                // Propietario y Profesional). Es informativa: no se puede
+                // seleccionar, así el menú no se cierra al tocarla.
                 PopupMenuItem<String>(
+                  enabled: false,
+                  padding: EdgeInsets.zero,
+                  child: PerfilMenuHeader(
+                    nombre: _usuarioNombre,
+                    email: _usuarioEmail,
+                    rol: _usuarioRol ?? widget.userRole,
+                  ),
+                ),
+                const PopupMenuDivider(height: 1),
+                const PopupMenuItem<String>(
                   value: 'logout',
                   child: ListTile(
                     leading: Icon(Icons.logout, color: AppTheme.primaryRed),
@@ -451,6 +483,129 @@ class _WorksDashboardScreenState extends State<WorksDashboardScreen> {
       builder: (_) => BlocProvider.value(
         value: BlocProvider.of<WorksBloc>(context),
         child: const NewWorkModal(),
+      ),
+    );
+  }
+}
+/// CU-05: ficha del usuario dentro del menú de perfil de la cabecera.
+///
+/// Se muestra igual para **Propietario** y **Profesional**: avatar con
+/// iniciales, nombre, correo y el rol como chip. Debajo, separado por un
+/// divisor, queda la acción de "Cerrar Sesión".
+class PerfilMenuHeader extends StatelessWidget {
+  final String? nombre;
+  final String? email;
+  final String rol;
+
+  const PerfilMenuHeader({
+    super.key,
+    this.nombre,
+    this.email,
+    required this.rol,
+  });
+
+  /// Iniciales para el avatar ("Nicolás del Río" -> "NR").
+  String get _iniciales {
+    final texto = (nombre ?? '').trim();
+    if (texto.isEmpty) return '?';
+    final partes =
+        texto.split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    if (partes.length == 1) {
+      return partes.first.substring(0, 1).toUpperCase();
+    }
+    return (partes.first.substring(0, 1) + partes.last.substring(0, 1))
+        .toUpperCase();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final correo = email?.trim();
+    return Container(
+      width: 280,
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppTheme.primaryRed.withValues(alpha: 0.18),
+                  border: Border.all(
+                    color: AppTheme.accentGold.withValues(alpha: 0.6),
+                    width: 1.5,
+                  ),
+                ),
+                child: Text(
+                  _iniciales,
+                  style: const TextStyle(
+                    color: AppTheme.accentGold,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      (nombre?.trim().isNotEmpty ?? false)
+                          ? nombre!.trim()
+                          : 'Usuario',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                    if (correo != null && correo.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        correo,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white54,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: AppTheme.accentGold.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: AppTheme.accentGold.withValues(alpha: 0.35),
+              ),
+            ),
+            child: Text(
+              rol,
+              style: const TextStyle(
+                color: AppTheme.accentGold,
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 0.4,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

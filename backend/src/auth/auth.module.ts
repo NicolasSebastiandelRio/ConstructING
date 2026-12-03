@@ -1,10 +1,12 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { PassportModule } from '@nestjs/passport';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
+import { JwtStrategy } from './strategies/jwt.strategy';
 import { UserEntity } from './user.entity';
 import { MailRetryQueueService } from './mail-retry-queue.service';
 import { WorkEntity } from '../works/entities/work.entity';
@@ -13,13 +15,22 @@ import { WorkInvitationEntity } from '../works/entities/work-invitation.entity';
 @Module({
   imports: [
     TypeOrmModule.forFeature([UserEntity, WorkEntity, WorkInvitationEntity]),
+    PassportModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        secret: configService.get<string>('JWT_SECRET', 'super-secret-key'),
-        signOptions: { expiresIn: '24h' },
-      }),
+      useFactory: (configService: ConfigService) => {
+        // Sin fallback: un secreto por defecto en el código permitía forjar
+        // tokens válidos para cualquier usuario (el repo es público).
+        const secret = configService.get<string>('JWT_SECRET');
+        if (!secret || secret.trim().length < 16) {
+          throw new Error(
+            'JWT_SECRET no configurado o demasiado corto (mínimo 16 caracteres). ' +
+              'Definilo en el entorno antes de arrancar el backend.',
+          );
+        }
+        return { secret, signOptions: { expiresIn: '24h' } };
+      },
     }),
     // SMTP configurable por entorno (ver tabla en README). Por defecto apunta
     // a Ethereal (servicio de pruebas que captura los correos sin enviarlos
@@ -44,7 +55,7 @@ import { WorkInvitationEntity } from '../works/entities/work-invitation.entity';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, MailRetryQueueService],
+  providers: [AuthService, MailRetryQueueService, JwtStrategy],
   // MailRetryQueueService se exporta para reutilizar los reintentos (CU-12
   // 4.2) en otros módulos, p. ej. las invitaciones de obra (CU-22).
   exports: [AuthService, MailRetryQueueService],

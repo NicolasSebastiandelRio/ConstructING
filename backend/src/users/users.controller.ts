@@ -39,10 +39,19 @@ export class UsersController {
     return this.usersService.restore(id).then((user) => this.sanitize(user));
   }
 
-  /** Elimina el hash de contraseña antes de enviar datos a la UI (seguridad). */
-  private sanitize<T extends UserEntity>(user: T): Omit<T, 'passwordHash'> {
-    const { passwordHash, ...rest } = user;
+  /**
+   * Elimina datos sensibles antes de enviarlos a la UI.
+   *
+   * `passwordHash` (hash de contraseña) y `recoveryCode` (código de
+   * recuperación CU-03) NUNCA deben salir por la API: con el código de
+   * recuperación cualquiera podía resetear la contraseña de otra cuenta.
+   */
+  private sanitize<T extends UserEntity>(
+    user: T,
+  ): Omit<T, 'passwordHash' | 'recoveryCode'> {
+    const { passwordHash, recoveryCode, ...rest } = user;
     void passwordHash;
+    void recoveryCode;
     return rest;
   }
 }
