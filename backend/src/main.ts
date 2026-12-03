@@ -1,10 +1,18 @@
-import { NestFactory } from '@nestjs/core';
+import { NestFactory, Reflector } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { json, urlencoded } from 'express';
 import { AppModule } from './app.module';
+import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  // CU-05: guard GLOBAL de autenticación. Antes el backend no validaba el JWT
+  // en ningún endpoint: cualquiera podía listar, modificar o borrar usuarios
+  // sin token. Se registra acá (y no como APP_GUARD en el módulo) para que los
+  // tests e2e, que levantan AppModule sin ejecutar main.ts, mantengan sus
+  // propios dobles. Las rutas públicas se marcan con @Public().
+  app.useGlobalGuards(new JwtAuthGuard(app.get(Reflector)));
 
   // CU-46: los chunks base64 de las evidencias (≈512 KB → ~700 KB en
   // base64, y videos de hasta 15 MB reensamblados por bloques) superan el

@@ -77,6 +77,7 @@ flutter build web --release --dart-define=API_BASE_URL=https://api.TUDOMINIO.com
 | Variable | Uso |
 |---|---|
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_SSL` | Conexión a Supabase (`DB_SSL=true`). |
+| `JWT_SECRET` | **Obligatorio.** Firma los tokens de sesión; mínimo 16 caracteres y sin él el backend no arranca. Generarlo con `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`. |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASS` | Envío de correos. |
 | `PORT` | Puerto de escucha (los hosts lo inyectan). |
 | `UPLOAD_DIR`, `CERTIFICATION_UPLOAD_DIR` | Carpetas de archivos subidos (actas y evidencias). |
@@ -87,6 +88,17 @@ flutter build web --release --dart-define=API_BASE_URL=https://api.TUDOMINIO.com
 > efímero (Render/Railway sin volumen) los adjuntos se pierden en cada
 > redeploy. Para la demo alcanza; para uso real hay que montar un disco
 > persistente o mover los adjuntos a un bucket (S3/R2/Supabase Storage).
+
+### Autenticación
+
+Todas las rutas exigen un JWT válido (`Authorization: Bearer <token>`) salvo
+las públicas: `POST /auth/register`, `POST /auth/login`,
+`POST /auth/forgot-password`, `POST /auth/reset-password`, `GET /` y
+`GET /health`. El guard se registra en `main.ts` y las rutas abiertas se marcan
+con `@Public()`.
+
+> Cambiar `JWT_SECRET` invalida las sesiones activas: los usuarios deben volver
+> a iniciar sesión.
 
 ### CORS
 
