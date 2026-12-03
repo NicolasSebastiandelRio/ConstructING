@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:geolocator/geolocator.dart';
 
 /// Posición del dispositivo leída por CU-34 (RF_04).
@@ -41,7 +43,10 @@ class GeolocatorLocationGateway implements LocationGateway {
 
   @override
   Future<DevicePosition> getCurrentPosition({
-    Duration timeout = const Duration(seconds: 5),
+    // 15 s: en el navegador el permiso de ubicación es un diálogo del usuario y
+    // con 5 s (valor anterior) el timeout saltaba antes de que pudiera
+    // aceptarlo, mostrando "sin señal GPS" en la web.
+    Duration timeout = const Duration(seconds: 15),
   }) async {
     try {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -60,7 +65,7 @@ class GeolocatorLocationGateway implements LocationGateway {
           permission == LocationPermission.deniedForever ||
           permission == LocationPermission.unableToDetermine) {
         throw const GeolocationException(
-          'Debe otorgar permisos de ubicación para continuar.',
+          'Debe permitir el acceso a la ubicación en el navegador (ícono junto a la URL) para continuar.',
         );
       }
       final position = await Geolocator.getCurrentPosition(
@@ -76,6 +81,10 @@ class GeolocatorLocationGateway implements LocationGateway {
       );
     } on GeolocationException {
       rethrow;
+    } on TimeoutException {
+      throw const GeolocationException(
+        'Se agotó el tiempo esperando la ubicación. Acepte el permiso del navegador y reintente.',
+      );
     } on Exception {
       throw const GeolocationException(
         'No se pudo obtener la ubicación del dispositivo (sin señal GPS).',

@@ -117,6 +117,7 @@ void main() {
     CaptureGateway? captureGateway,
     LocationGateway? locationGateway,
     double Function()? videoDuration,
+    bool conAncla = true,
   }) async {
     final dao = await openEvidenceDao('capture');
     final bloc = CaptureFlowBloc(
@@ -133,8 +134,8 @@ void main() {
       evidences: dao,
       hito: hito,
       obraId: 'w1',
-      obraLatitud: anclaLat,
-      obraLongitud: anclaLon,
+      obraLatitud: conAncla ? anclaLat : null,
+      obraLongitud: conAncla ? anclaLon : null,
       videoDurationReader: videoDuration != null
           ? (_) async => videoDuration()
           : (_) async => null,
@@ -189,6 +190,7 @@ void main() {
 
   test('CU-32/CU-34 Alt. 4.2: sin se�al GPS aborta la captura', () async {
     final (bloc, _) = await buildBloc(
+      conAncla: false,
       locationGateway: const FakeLocationGateway(
         error: const GeolocationException(
           'No se pudo obtener la ubicaci�n del dispositivo.',
@@ -357,6 +359,27 @@ void main() {
     expect(evidences.single.checksum, isNotEmpty);
     expect(evidences.single.marcaTexto, contains('ConstructING'));
   });
+
+  test('CU-34: sin GPS usa el ancla de la obra como ubicacion de referencia',
+      () async {
+    // Fallback: si el dispositivo no da ubicacion (permiso denegado, sin
+    // antena o timeout) pero la obra tiene ancla, la captura continua y la
+    // marca de agua lo declara explicitamente.
+    final (bloc, _) = await buildBloc(
+      locationGateway: const FakeLocationGateway(
+        error: const GeolocationException('sin gps'),
+      ),
+    );
+    final expectation = expectLater(
+      bloc.stream,
+      emitsThrough(isA<CaptureFlowPreview>()),
+    );
+    bloc.add(CapturePhotoRequested());
+    await expectation;
+    final draft = (bloc.state as CaptureFlowPreview).draft;
+    expect(draft.marcaTexto, contains('referencia'));
+  });
+
 
   test('CU-33/CU-38: video corto capturado y guardado en cach�', () async {
     final (bloc, dao) = await buildBloc(

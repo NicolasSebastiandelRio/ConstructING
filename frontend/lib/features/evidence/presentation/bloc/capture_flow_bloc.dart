@@ -248,6 +248,10 @@ class CaptureFlowBloc extends Bloc<CaptureFlowEvent, CaptureFlowState> {
   /// pericial que aportaba el CU-37 (captura en vivo).
   String _origen = 'camara';
 
+  /// true cuando la ubicación se tomó del ancla de la obra porque el
+  /// dispositivo no pudo dar GPS. Se declara en la marca de agua.
+  bool _ubicacionDeReferencia = false;
+
   Future<void> _onInit(
     CaptureFlowInit event,
     Emitter<CaptureFlowState> emit,
@@ -432,7 +436,12 @@ class CaptureFlowBloc extends Bloc<CaptureFlowEvent, CaptureFlowState> {
       longitud: position.longitud,
       precisionMetros: position.precisionMetros,
       hitoNombre: hito.nombre,
-      nota: _nota,
+      nota: _ubicacionDeReferencia
+          ? [
+              if (_nota != null) _nota!,
+              'Ubicación de referencia: ancla de la obra (GPS no disponible)',
+            ].join(' · ')
+          : _nota,
     );
     final marcaTexto = DataStamp.composeText(lines);
     List<int> finalBytes = bytes;
@@ -485,16 +494,41 @@ class CaptureFlowBloc extends Bloc<CaptureFlowEvent, CaptureFlowState> {
     Emitter<CaptureFlowState> emit,
   ) async {
     try {
-      return await locationGateway.getCurrentPosition();
+      final pos = await locationGateway.getCurrentPosition();
+      _ubicacionDeReferencia = false;
+      return pos;
     } on GeolocationException catch (e) {
+      // Fallback: si la obra tiene ancla geográfica, se usa como ubicación de
+      // REFERENCIA para no bloquear la captura cuando el navegador no da GPS
+      // (permiso denegado, sin antena, timeout). Queda declarado en la marca
+      // de agua, así la evidencia no afirma una posición del dispositivo que
+      // no se obtuvo.
+      final ancla = _anclaDeObra();
+      if (ancla != null) {
+        _ubicacionDeReferencia = true;
+        return ancla;
+      }
       emit(CaptureFlowFailure(message: e.message));
       return null;
     } catch (e) {
+      final ancla = _anclaDeObra();
+      if (ancla != null) {
+        _ubicacionDeReferencia = true;
+        return ancla;
+      }
       emit(const CaptureFlowFailure(
         message: 'No se pudo obtener la ubicación del dispositivo.',
       ));
       return null;
     }
+  }
+
+  /// Ubicación de la obra como referencia (null si la obra no tiene ancla).
+  DevicePosition? _anclaDeObra() {
+    final lat = obraLatitud;
+    final lon = obraLongitud;
+    if (lat == null || lon == null) return null;
+    return DevicePosition(latitud: lat, longitud: lon, precisionMetros: 0);
   }
 
   /// CU-39 pasos 1-4: vincula el texto como atributo del borrador en
