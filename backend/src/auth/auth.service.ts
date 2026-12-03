@@ -181,8 +181,14 @@ export class AuthService {
    * CU-03: Paso 2 - Validar código y almacenar nueva contraseña cifrada
    */
   async resetPassword(dto: { email: string; code: string; newPassword: string }) {
-    const user = await this.userRepository.findOne({ where: { email: dto.email } });
-    
+    // `recoveryCode` tiene `select: false` en la entidad (para que nunca se
+    // filtre por la API): acá se pide explícitamente.
+    const user = await this.userRepository
+      .createQueryBuilder('user')
+      .addSelect('user.recoveryCode')
+      .where('user.email = :email', { email: dto.email })
+      .getOne();
+
     if (!user || user.recoveryCode !== dto.code) {
       throw new UnauthorizedException('Código inválido o expirado.');
     }

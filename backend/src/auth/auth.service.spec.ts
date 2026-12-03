@@ -19,10 +19,20 @@ describe('AuthService - CU-06 (Crear perfil de usuario)', () => {
     sendWithRetry: jest.fn().mockResolvedValue(undefined),
   };
 
+  // resetPassword consulta con QueryBuilder para pedir `recoveryCode`
+  // (la columna tiene select:false en la entidad).
+  let qbResult: any = null;
+  const queryBuilderMock = {
+    addSelect: jest.fn().mockReturnThis(),
+    where: jest.fn().mockReturnThis(),
+    getOne: jest.fn(async () => qbResult),
+  };
+
   const userRepoMock = {
     findOne: jest.fn(),
     create: jest.fn(),
     save: jest.fn(),
+    createQueryBuilder: jest.fn(() => queryBuilderMock),
   };
   const invitationRepoMock = {
     findOne: jest.fn(),
@@ -35,6 +45,7 @@ describe('AuthService - CU-06 (Crear perfil de usuario)', () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    qbResult = null;
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AuthService,
@@ -177,7 +188,7 @@ describe('AuthService - CU-06 (Crear perfil de usuario)', () => {
   });
 
   describe('CU-11 + CU-03 - Encriptar credenciales', () => {    it('hashea la nueva contraseña en el reset y purga el código de recuperación', async () => {
-      userRepoMock.findOne.mockResolvedValue({ id: 'u', email: 'a@b.com', recoveryCode: '123456' });
+      qbResult = { id: 'u', email: 'a@b.com', recoveryCode: '123456' };
       userRepoMock.save.mockImplementation((u) => Promise.resolve(u));
 
       await service.resetPassword({ email: 'a@b.com', code: '123456', newPassword: 'nuevaClave1' });
@@ -189,7 +200,7 @@ describe('AuthService - CU-06 (Crear perfil de usuario)', () => {
     });
 
     it('rechaza un nuevo password que no cumple la política (RNF_S_01)', async () => {
-      userRepoMock.findOne.mockResolvedValueOnce({ id: 'u', email: 'a@b.com', recoveryCode: '123456' });
+      qbResult = { id: 'u', email: 'a@b.com', recoveryCode: '123456' };
 
       await expect(
         service.resetPassword({ email: 'a@b.com', code: '123456', newPassword: 'corto' }),

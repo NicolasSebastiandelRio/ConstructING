@@ -28,6 +28,11 @@ export class UserEntity {
   @DeleteDateColumn({ name: 'deleted_at', nullable: true })
   deletedAt: Date | null;
 
-@Column({ name: 'recovery_code', type: 'varchar', nullable: true })
+  // `select: false`: el código de recuperación (CU-03) NUNCA sale en una
+  // consulta normal. Antes se filtraba por `/users` y por relaciones anidadas
+  // (p. ej. el `propietario` dentro de `/works`), y con ese código cualquiera
+  // podía resetear la contraseña de otra cuenta. Para validarlo se pide
+  // explícitamente con addSelect (ver resetPassword).
+  @Column({ name: 'recovery_code', type: 'varchar', nullable: true, select: false })
   recoveryCode: string | null;
 }
