@@ -206,4 +206,25 @@ export class WorksService {
 
     this.logger.log(`Obra ${id} archivada (CU-21). Pasa al historial como inalterable.`);
   }
+
+  /**
+   * Desarchiva una obra: revierte el borrado lógico del CU-21.
+   *
+   * Permite deshacer un archivado por error. La obra vuelve al listado activo
+   * conservando todo su historial.
+   */
+  async restore(id: string): Promise<WorkEntity> {
+    const obra = await this.workRepository.findOne({
+      where: { id },
+      withDeleted: true,
+    });
+    if (!obra) {
+      throw new NotFoundException(`La obra con ID ${id} no fue encontrada.`);
+    }
+    await this.workRepository.restore(id);
+    // Vuelve a un estado coherente con el listado activo.
+    await this.workRepository.update(id, { estado: WorkStatus.IN_PROGRESS });
+    this.logger.log(`Obra ${id} restaurada: vuelve al listado activo.`);
+    return this.findOne(id);
+  }
 }

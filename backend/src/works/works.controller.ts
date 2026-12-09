@@ -85,6 +85,16 @@ export class WorksController {
   }
 
   /**
+   * Desarchiva una obra (revierte el CU-21). Permite deshacer un archivado por
+   * error: la obra vuelve al listado activo con su historial intacto.
+   */
+  @Post(':id/restore')
+  @HttpCode(HttpStatus.OK)
+  restore(@Param('id') id: string) {
+    return this.worksService.restore(id).then((work) => this.sanitize(work));
+  }
+
+  /**
    * CU-19 (seguridad): la relación `propietario` se serializa con la entidad
    * completa; se elimina el hash de contraseña antes de responder, igual que
    * en UsersController.
