@@ -20,6 +20,10 @@ import 'package:constructing_mobile/features/milestones/domain/entities/mileston
 import 'package:constructing_mobile/features/notifications/data/datasources/notification_local_data_source.dart';
 import 'package:constructing_mobile/features/notifications/data/notification_dispatcher.dart';
 import 'package:constructing_mobile/features/notifications/data/dispatcher_milestone_notifier.dart';
+import 'package:constructing_mobile/features/notifications/data/delay_alert_scheduler.dart';
+import 'package:constructing_mobile/features/notifications/presentation/bloc/notifications_bloc.dart';
+import 'package:constructing_mobile/features/notifications/presentation/bloc/notifications_event.dart';
+import 'package:constructing_mobile/features/notifications/presentation/bloc/notifications_state.dart';
 import 'package:constructing_mobile/features/notifications/data/notification_dispatcher_factory.dart';
 import 'package:constructing_mobile/features/notifications/domain/entities/app_notification.dart';
 
@@ -278,6 +282,50 @@ void main() {
       expect(bandeja.single.mensaje, contains('hito modificado'));
       expect(bandeja.single.hitoId, hito.id);
       expect(bandeja.single.leida, isFalse);
+    });
+
+    test('CU-69: el chequeo de retrasos avisa al profesional de un hito vencido',
+        () async {
+      final ctx = await _contexto('cu69');
+      final hito = await ctx.milestones.create(
+          obraId: 'w1', nombre: 'Instalaciones', duracionDias: 5);
+      await ctx.milestones
+          .update(hito.copyWith(estado: MilestoneStatus.enEjecucion));
+      await ctx.milestones.setCritical(obraId: 'w1', criticalIds: {hito.id});
+
+      final scheduler = DelayAlertScheduler(
+        notificationDao: ctx.notifications,
+        dispatcher: NotificationDispatcher(local: ctx.notifications),
+        milestonesDao: ctx.milestones,
+        obraFechaInicio: (_) async => null,
+      );
+      final bloc = NotificationsBloc(
+        dao: ctx.notifications,
+        delayScheduler: scheduler,
+      );
+      addTearDown(bloc.close);
+
+      final espera = expectLater(
+          bloc.stream, emitsThrough(isA<NotificationsLoaded>()));
+      bloc.add(RunDelayCheck(
+        usuarioId: 'prof-1',
+        obras: [
+          (
+            obraId: 'w1',
+            obraNombre: 'Torre Aurora',
+            profesionalId: 'prof-1',
+            fechaInicio: '2020-01-01',
+          ),
+        ],
+      ));
+      await espera;
+
+      final bandeja = await ctx.notifications.listByUsuario('prof-1');
+      final retrasos =
+          bandeja.where((n) => n.tipo == NotificationTipo.retraso).toList();
+      expect(retrasos, isNotEmpty);
+      expect(retrasos.first.titulo, contains('retraso'));
+      expect(retrasos.first.leida, isFalse);
     });
   });
 }
