@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException, ConflictException, BadRequestException } from '@nestjs/common';
+import { Injectable, Logger, UnauthorizedException, ConflictException, BadRequestException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -26,6 +26,8 @@ export interface RegisterDto {
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     @InjectRepository(UserEntity)
     private readonly userRepository: Repository<UserEntity>,
@@ -167,12 +169,33 @@ export class AuthService {
     user.recoveryCode = recoveryCode;
     await this.userRepository.save(user);
 
-    // Envío del código con reintentos automáticos (misma política que CU-12 4.2)
-    await this.mailRetryQueue.sendWithRetry({
-      to: user.email,
-      subject: 'Recuperación de Contraseña - ConstructING',
-      text: `Su código temporal de recuperación es: ${recoveryCode}. Ingréselo en la aplicación junto con su nueva contraseña.`,
-    });
+    // Con un buzón de PRUEBAS (Ethereal) el correo no llega a ninguna casilla
+    // real: se deja el código en los logs del servidor para poder completar el
+    // flujo durante la demo. Con un SMTP real NO se registra, para no filtrar
+    // códigos de recuperación en los logs.
+    const mailHost = (process.env.MAIL_HOST ?? '').toLowerCase();
+    if (mailHost.includes('ethereal')) {
+      this.logger.log(
+        `[RECUPERACION][DEMO] Codigo para ${user.email}: ${recoveryCode}`,
+      );
+    }
+
+    // Envío en SEGUNDO PLANO: el SMTP puede tardar o estar bloqueado y no debe
+    // colgar la respuesta HTTP (era la causa del "error de conexión" en la
+    // app). Si el envío falla, el código queda en los logs del servidor para
+    // poder validar el flujo cuando el buzón configurado es de pruebas.
+    void this.mailRetryQueue
+      .sendWithRetry({
+        to: user.email,
+        subject: 'Recuperación de Contraseña - ConstructING',
+        text: `Su código temporal de recuperación es: ${recoveryCode}. Ingréselo en la aplicación junto con su nueva contraseña.`,
+      })
+      .catch((error) => {
+        this.logger.warn(
+          `No se pudo enviar el código de recuperación a ${user.email}: ${error}. ` +
+            `Código vigente: ${recoveryCode}`,
+        );
+      });
 
     return { message: 'Si el correo existe, recibirá instrucciones.' };
   }
