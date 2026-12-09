@@ -128,6 +128,7 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
         obraId: obra.obraId,
         obraNombre: obra.obraNombre,
         profesionalId: obra.profesionalId,
+        fechaInicio: obra.fechaInicio,
       );
     }
     emit(NotificationsLoaded(

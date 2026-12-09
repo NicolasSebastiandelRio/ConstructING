@@ -19,6 +19,7 @@ import 'package:constructing_mobile/features/milestones/data/datasources/milesto
 import 'package:constructing_mobile/features/milestones/domain/entities/milestone.dart';
 import 'package:constructing_mobile/features/notifications/data/datasources/notification_local_data_source.dart';
 import 'package:constructing_mobile/features/notifications/data/notification_dispatcher.dart';
+import 'package:constructing_mobile/features/notifications/data/dispatcher_milestone_notifier.dart';
 import 'package:constructing_mobile/features/notifications/data/notification_dispatcher_factory.dart';
 import 'package:constructing_mobile/features/notifications/domain/entities/app_notification.dart';
 
@@ -255,6 +256,28 @@ void main() {
       // CU-71: al no haber preferencia guardada, el default es "correo activo"
       // y la bandeja in-app recibe igualmente la alerta.
       expect(await ctx.notifications.countUnread('owner-1'), 2);
+    });
+
+    test('CU-25: editar un hito deja la alerta en la bandeja del propietario',
+        () async {
+      final ctx = await _contexto('cu25');
+      final dispatcher = NotificationDispatcher(local: ctx.notifications);
+      final notifier = DispatcherMilestoneOwnerNotifier(
+        dispatcher: dispatcher,
+        propietarioDeObra: (_) async => 'owner-1',
+        obraNombre: 'Torre Aurora',
+      );
+      final hito = await ctx.milestones.create(
+          obraId: 'w1', nombre: 'Estructura', duracionDias: 5);
+
+      await notifier.notifyEdited(milestone: hito);
+
+      final bandeja = await ctx.notifications.listByUsuario('owner-1');
+      expect(bandeja, hasLength(1));
+      expect(bandeja.single.tipo, NotificationTipo.avance);
+      expect(bandeja.single.mensaje, contains('hito modificado'));
+      expect(bandeja.single.hitoId, hito.id);
+      expect(bandeja.single.leida, isFalse);
     });
   });
 }

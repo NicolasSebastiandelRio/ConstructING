@@ -14,6 +14,8 @@ import '../../../certification/domain/conformidad_roles.dart';
 import '../../../certification/gateway/acta_saver.dart';
 import '../../../certification/presentation/bloc/acta_download_cubit.dart';
 import '../../../certification/presentation/bloc/acta_download_state.dart';
+import '../../../notifications/data/dispatcher_milestone_notifier.dart';
+import '../../../notifications/data/notification_dispatcher_factory.dart';
 import '../../../certification/presentation/screens/certification_summary_screen.dart';
 import '../../../evidence/data/datasources/evidence_local_data_source.dart';
 import '../../../evidence/presentation/screens/capture_flow_screen.dart';
@@ -147,6 +149,19 @@ class MilestonesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // CU-25/CU-67: notificador REAL del propietario ante la edición de un hito
+    // (bandeja + campana). Antes caía en `ConsoleMilestoneOwnerNotifier`, que
+    // solo escribía en consola. Los tests inyectan el suyo; sin propietario
+    // vinculado o con DAO falso se deja el comportamiento por defecto.
+    final MilestoneOwnerNotifier? notifierEfectivo = ownerNotifier ??
+        (propietarioId == null || dataSource != null
+            ? null
+            : DispatcherMilestoneOwnerNotifier(
+                dispatcher: buildNotificationDispatcher(),
+                propietarioDeObra: (_) async => propietarioId,
+                obraNombre: obraNombre,
+              ));
+
     return BlocProvider<MilestonesBloc>(
       create: (_) => MilestonesBloc(
         dataSource: dataSource ??
@@ -175,7 +190,7 @@ class MilestonesSection extends StatelessWidget {
                 PendingConformidadDataSource(localDatabase: LocalDatabase()))
             : pendingConformidadDao,
         scheduleWriter: scheduleWriter,
-        ownerNotifier: ownerNotifier,
+        ownerNotifier: notifierEfectivo,
       )..add(LoadMilestones(obraId: obraId)),
       child: Builder(
         builder: (sectionContext) => Column(
