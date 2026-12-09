@@ -43,6 +43,10 @@ import { WorkInvitationEntity } from '../works/entities/work-invitation.entity';
         transport: {
           host: configService.get<string>('MAIL_HOST', 'smtp.ethereal.email'),
           port: configService.get<number>('MAIL_PORT', 587),
+          // Un SMTP bloqueado no debe colgar un worker: topes de conexion.
+          connectionTimeout: 8000,
+          greetingTimeout: 8000,
+          socketTimeout: 12000,
           auth: {
             user: configService.get<string>('MAIL_USER', 'ethereal_user'),
             pass: configService.get<string>('MAIL_PASS', 'ethereal_pass'),
