@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -12,6 +13,7 @@ import '../../../notifications/data/datasources/notification_local_data_source.d
 import '../../../notifications/data/delay_alert_scheduler.dart';
 import '../../../notifications/data/notification_dispatcher.dart';
 import '../../../notifications/presentation/bloc/notifications_bloc.dart';
+import '../../../notifications/presentation/bloc/notifications_event.dart';
 import '../../../notifications/presentation/screens/notifications_inbox_screen.dart';
 import '../../../notifications/presentation/widgets/notification_bell.dart';
 import '../../../sync/presentation/widgets/sync_indicator.dart';
@@ -88,10 +90,49 @@ class _WorksDashboardScreenState extends State<WorksDashboardScreen> {
       propietarioId = await const FlutterSecureStorage().read(key: 'user_id');
     }
     if (!mounted) return;
-    context.read<WorksBloc>().add(FetchWorksEvent(
-          propietarioId: propietarioId,
-          archivedOnly: _showArchived,
-        ));
+    final worksBloc = context.read<WorksBloc>();
+
+    // CU-69: el cron de retrasos del cliente se dispara UNA vez por sesión, en
+    // cuanto llega el listado de obras. Antes nunca se disparaba: el scheduler
+    // estaba construido pero nadie emitía RunDelayCheck, así que el
+    // profesional jamás recibía alertas de desvío.
+    if (!_delayCheckDisparado) {
+      _delayCheckDisparado = true;
+      unawaited(worksBloc.stream
+          .firstWhere((state) => state is WorksLoaded)
+          .then((state) {
+        if (!mounted) return;
+        _programarChequeoDeRetrasos((state as WorksLoaded).works);
+      }));
+    }
+
+    worksBloc.add(FetchWorksEvent(
+      propietarioId: propietarioId,
+      archivedOnly: _showArchived,
+    ));
+  }
+
+  /// Flag para no repetir el cron en cada recarga del listado.
+  bool _delayCheckDisparado = false;
+
+  /// CU-69: emite el chequeo de desvíos con las obras del listado.
+  void _programarChequeoDeRetrasos(List<WorkEntity> obras) {
+    if (!_hayBlocDeNotificaciones(context)) return;
+    final usuarioId = _usuarioId;
+    if (usuarioId == null) return;
+    final pendientes = obras
+        .where((o) => (o.profesionalId).trim().isNotEmpty)
+        .map((o) => (
+              obraId: o.id,
+              obraNombre: o.nombre,
+              profesionalId: o.profesionalId,
+              fechaInicio: o.fechaInicio,
+            ))
+        .toList();
+    if (pendientes.isEmpty) return;
+    context
+        .read<NotificationsBloc>()
+        .add(RunDelayCheck(usuarioId: usuarioId, obras: pendientes));
   }
 
   bool get _isProfesional => widget.userRole.toLowerCase().contains('profesional');

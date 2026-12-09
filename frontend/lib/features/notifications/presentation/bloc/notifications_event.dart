@@ -59,7 +59,16 @@ class UpdateNotificationPreference extends NotificationsEvent {
 /// "Revisar retrasos" del Dashboard).
 class RunDelayCheck extends NotificationsEvent {
   final String usuarioId;
-  final List<({String obraId, String obraNombre, String profesionalId})> obras;
+
+  /// Obras a evaluar. Incluye `fechaInicio` porque el cron la necesita para
+  /// calcular el cronograma: sin ella `runForObra` no generaba ninguna alerta.
+  final List<
+      ({
+        String obraId,
+        String obraNombre,
+        String profesionalId,
+        String? fechaInicio
+      })> obras;
 
   const RunDelayCheck({required this.usuarioId, required this.obras});
 
