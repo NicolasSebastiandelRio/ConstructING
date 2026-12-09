@@ -99,6 +99,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
               backgroundColor: AppTheme.darkSurface,
+              // El consolidado sale de la base local de hitos: permite
+              // recalcularlo sin salir de la pantalla.
+              actions: [
+                IconButton(
+                  key: const Key('dashboard_refresh'),
+                  tooltip: 'Actualizar consolidado',
+                  icon: const Icon(Icons.refresh, color: AppTheme.accentGold),
+                  onPressed: () => _reload(context),
+                ),
+              ],
             ),
             body: SafeArea(
               child: BlocBuilder<DashboardBloc, DashboardState>(
@@ -162,6 +172,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   /// Reintento del CU-66: recalcula con las obras vigentes del `WorksBloc`.
   void _reload(BuildContext context) {
+    // Se invalida la firma para que el próximo build también re-dispare.
+    _lastSignature = null;
     final worksState = context.read<WorksBloc>().state;
     if (worksState is! WorksLoaded) return;
     _nombresPorObra = {for (final w in worksState.works) w.id: w.nombre};
@@ -203,11 +215,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   /// CU-66 paso 4: tarjetas resumen + gráfico + últimas alertas.
   Widget _buildLoaded(BuildContext context, DashboardLoaded state) {
-    return ListView(
-      // Convención de la app: el scroll no rebota ni estira el contenido.
-      physics: const ClampingScrollPhysics(),
-      padding: const EdgeInsets.all(16),
-      children: [
+    return RefreshIndicator(
+      // El consolidado se calcula sobre la base LOCAL de hitos: si el usuario
+      // crea o certifica un hito en la obra y vuelve, los números tienen que
+      // actualizarse. Antes quedaban congelados hasta reabrir la pantalla.
+      color: AppTheme.accentGold,
+      backgroundColor: AppTheme.darkSurface,
+      onRefresh: () async => _reload(context),
+      child: ListView(
+        // Convención de la app: el scroll no rebota ni estira el contenido.
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(16),
+        children: [
         Text(
           _isProfesional
               ? 'Consolidado de tus obras en desarrollo'
@@ -251,6 +270,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         const SizedBox(height: 20),
         _buildUltimasAlertas(state),
       ],
+      ),
     );
   }
 
