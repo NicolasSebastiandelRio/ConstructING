@@ -110,7 +110,7 @@ export class AuthService {
     // Retornamos el objeto con el contrato exacto que UserModel.fromJson espera en el cliente
     return {
       id: newUser.id,
-      nombre: nombre || 'Usuario ConstructING',
+      nombre: nombre.trim(),
       email: newUser.email,
       rol: newUser.role,
       role: newUser.role,
@@ -141,7 +141,7 @@ export class AuthService {
       access_token,
       user: {
         id: user.id,
-        nombre: user.nombre || 'Usuario ConstructING',
+        nombre: (user.nombre ?? '').trim(),
         email: user.email,
         rol: user.role,
         role: user.role,
