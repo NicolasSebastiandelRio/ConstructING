@@ -545,9 +545,30 @@ class PerfilMenuHeader extends StatelessWidget {
     required this.rol,
   });
 
+  /// Nombre a mostrar en el saludo. Si el usuario no tiene nombre cargado se
+  /// usa la parte local del correo (nunca el genérico "Usuario ConstructING",
+  /// que era un fallback del backend).
+  String get _nombreMostrado {
+    final n = (nombre ?? '').trim();
+    final legacy = n.toLowerCase() == 'usuario constructing';
+    if (n.isNotEmpty && !legacy) return n;
+    final correo = (email ?? '').trim();
+    if (correo.contains('@')) {
+      final local = correo.split('@').first.replaceAll(RegExp(r'[._-]+'), ' ');
+      if (local.trim().isNotEmpty) {
+        return local
+            .split(' ')
+            .where((p) => p.isNotEmpty)
+            .map((p) => p[0].toUpperCase() + p.substring(1))
+            .join(' ');
+      }
+    }
+    return 'Usuario';
+  }
+
   /// Iniciales para el avatar ("Nicolás del Río" -> "NR").
   String get _iniciales {
-    final texto = (nombre ?? '').trim();
+    final texto = _nombreMostrado.trim();
     if (texto.isEmpty) return '?';
     final partes =
         texto.split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
@@ -598,9 +619,7 @@ class PerfilMenuHeader extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      (nombre?.trim().isNotEmpty ?? false)
-                          ? nombre!.trim()
-                          : 'Usuario',
+                      'Hola, $_nombreMostrado',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
