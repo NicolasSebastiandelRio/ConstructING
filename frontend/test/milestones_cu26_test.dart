@@ -39,7 +39,7 @@ void main() {
       expect((await dao.getById(id))?.estado, MilestoneStatus.enEjecucion);
     });
 
-    test('inicia si los predecesores están Certificados (CU-28 autoriza)', () async {
+    test('inicia si los predecesores están Certificados', () async {
       final dao = await openTestDao('cu26');
       final cert = await dao.create(obraId: 'w1', nombre: 'Base', duracionDias: 2);
       await dao.update(cert.copyWith(estado: MilestoneStatus.certificado));
@@ -56,7 +56,7 @@ void main() {
       expect((await dao.getById(id))?.estado, MilestoneStatus.enEjecucion);
     });
 
-    test('deniega el inicio con predecesor pendiente intacto (CU-28 Alt. 2.2)', () async {
+    test('deniega el inicio con predecesor pendiente intacto', () async {
       final dao = await openTestDao('cu26');
       final base = await dao.create(obraId: 'w1', nombre: 'Base', duracionDias: 2);
       final id = await _crear(dao, nombre: 'Top');
@@ -94,7 +94,7 @@ void main() {
       bloc.add(AdvanceMilestoneStatus(hitoId: running.id));
       await expectation;
 
-      expect((bloc.state as MilestonesError).message, contains('CU-50'));
+      expect((bloc.state as MilestonesError).message, contains('doble firma'));
       expect((await dao.getById(running.id))?.estado, MilestoneStatus.enEjecucion);
     });
 
@@ -120,7 +120,7 @@ void main() {
       await expectation;
     });
 
-    test('deja traza de auditoría del cambio (CU-26 paso 4 transitorio)', () async {
+    test('deja traza de auditoría del cambio', () async {
       final dao = await openTestDao('cu26');
       final id = await _crear(dao);
       final bloc = MilestonesBloc(dataSource: dao);

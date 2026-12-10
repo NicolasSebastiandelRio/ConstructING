@@ -16,8 +16,8 @@ import '../../domain/validation/progression_guard.dart';
 import 'milestones_event.dart';
 import 'milestones_state.dart';
 
-/// Bloc de la Hoja de Ruta (CU-23..CU-27, RF_02). Todo persiste en la BD
-/// local (offline-first); la nube se sincroniza en el Sprint 4 (CU-44).
+/// Bloc de la Hoja de Ruta. Todo persiste en la BD
+/// local (offline-first); la nube se sincroniza en el Sprint 4.
 class MilestonesBloc extends Bloc<MilestonesEvent, MilestonesState> {
   final MilestoneLocalDataSource dataSource;
 
@@ -66,7 +66,7 @@ class MilestonesBloc extends Bloc<MilestonesEvent, MilestonesState> {
     });
 
     // CU-23 pasos 3-4: persiste en local y refresca la Hoja de Ruta.
-    // El recálculo de ruta crítica (CU-29) se enchufa en este handler en su
+    // El recálculo de ruta crítica se enchufa en este handler en su
     // turno: tras persistir, computará holguras y marcará críticos.
     on<CreateMilestoneRequested>((event, emit) async {
       emit(MilestonesLoading());
@@ -180,7 +180,7 @@ class MilestonesBloc extends Bloc<MilestonesEvent, MilestonesState> {
               hitoId: event.hitoId, predecesorId: remove);
         }
         final cpm = await _recalculateCriticalPath(event.obraId);
-        // CU-60: huella del cambio de dependencias del hito (CU-24).
+        // CU-60: huella del cambio de dependencias del hito.
         await auditLog?.log(
           accion: 'dependencias_actualizadas',
           detalle: 'hito=${event.hitoId} '
@@ -196,7 +196,7 @@ class MilestonesBloc extends Bloc<MilestonesEvent, MilestonesState> {
     // CU-26: avanza a la siguiente fase (Pendiente → En Ejecución). El
     // cambio se audita (paso 4, CU-60 transitorio) y se refresca la pantalla.
     // El paso a "Certificado" ya NO corre por acá (RF_05, Sprint 5): el
-    // cierre formal se solicita con "Certificar Etapa" (CU-50) y atraviesa
+    // cierre formal se solicita con "Certificar Etapa" y atraviesa
     // el flujo de certificación con doble firma; el avance directo queda
     // bloqueado para evitar certificar sin firma ni evidencia validada.
     on<AdvanceMilestoneStatus>((event, emit) async {
@@ -213,7 +213,7 @@ class MilestonesBloc extends Bloc<MilestonesEvent, MilestonesState> {
         if (next == MilestoneStatus.certificado) {
           throw Exception(
             'El cierre formal se solicita con "Certificar Etapa": el hito '
-            'debe atravesar el flujo de certificación con doble firma (CU-50).',
+            'debe atravesar el flujo de certificación con doble firma.',
           );
         }
         // CU-28: solo se puede INICIAR si los predecesores están certificados.
@@ -311,7 +311,7 @@ class MilestonesBloc extends Bloc<MilestonesEvent, MilestonesState> {
             'No se puede eliminar un hito con progreso o dependencias activas',
           );
         }
-        // Evidencias asociadas: el módulo de evidencia (CU-32+, Sprint 4/5)
+        // Evidencias asociadas: el módulo de evidencia
         // aún no existe; al llegar se suma aquí su chequeo antes del borrado.
         await dataSource.delete(current.id);
         final cpm = await _recalculateCriticalPath(current.obraId);
@@ -328,7 +328,7 @@ class MilestonesBloc extends Bloc<MilestonesEvent, MilestonesState> {
     });
   }
 
-  /// Hoja de Ruta fresca: lista + mapa de aristas (CU-24/CU-29) +
+  /// Hoja de Ruta fresca: lista + mapa de aristas +
   /// cronograma para el roadmap. Si no se provee el cálculo (carga
   /// inicial), se computa acá tolerando grafos circulares.
   Future<MilestonesLoaded> _loaded(

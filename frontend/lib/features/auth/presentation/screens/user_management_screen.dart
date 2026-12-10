@@ -146,7 +146,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                                                 await _loadUsers();
                                                 if (!context.mounted) return;
                                                 ScaffoldMessenger.of(context).showSnackBar(
-                                                  const SnackBar(content: Text('Usuario habilitado exitosamente (CU-08).')),
+                                                  const SnackBar(content: Text('Usuario habilitado exitosamente.')),
                                                 );
                                               } catch (e) {
                                                 if (!context.mounted) return;
@@ -160,7 +160,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                                         itemBuilder: (context) => [
                                           PopupMenuItem(
                                             value: 'edit',
-                                            child: const Text('Editar Datos (CU-07)', style: TextStyle(color: AppTheme.accentGold)),
+                                            child: const Text('Editar Datos', style: TextStyle(color: AppTheme.accentGold)),
                                           ),
                                           PopupMenuItem(
                                             value: 'toggle',
@@ -219,7 +219,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
       await _loadUsers();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Usuario inhabilitado exitosamente (CU-08).')),
+        const SnackBar(content: Text('Usuario inhabilitado exitosamente.')),
       );
     } catch (e) {
       if (!mounted) return;
@@ -348,7 +348,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
       await _loadUsers();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Perfil actualizado exitosamente (CU-07).')),
+        const SnackBar(content: Text('Perfil actualizado exitosamente.')),
       );
     }
   }

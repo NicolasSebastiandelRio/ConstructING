@@ -33,7 +33,7 @@ Evidence _foto({
       fueraDeObra: fueraDeObra,
     );
 
-/// Visor de evidencias (CU-40 paso 3, Sprint 4): fuente local → nube → error.
+/// Visor de evidencias: fuente local → nube → error.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -71,7 +71,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(Image), findsOneWidget);
-    expect(find.text('Fuente: nube (binario sincronizado CU-44/CU-45)'),
+    expect(find.text('Fuente: nube (binario sincronizado)'),
         findsOneWidget);
   });
 

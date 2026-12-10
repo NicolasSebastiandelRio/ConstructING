@@ -152,7 +152,7 @@ class _AuditReportScreenState extends State<AuditReportScreen> {
                       padding: const EdgeInsets.all(16),
                       itemCount: state.registros.length + 1,
                       itemBuilder: (context, index) {
-                        // Encabezado de la tabla (CU-63 paso 4).
+                        // Encabezado de la tabla.
                         if (index == 0) return const _ReportHeader();
                         final registro = state.registros[index - 1];
                         return _AuditRow(
@@ -206,7 +206,7 @@ class _ReportHeader extends StatelessWidget {
               color: AppTheme.accentGold, size: 16),
           const SizedBox(width: 6),
           Text(
-            'TRAZABILIDAD INMUTABLE (RNF_S_03)',
+            'TRAZABILIDAD INMUTABLE',
             style: TextStyle(
               fontFamily: 'Cinzel',
               color: AppTheme.accentGold.withValues(alpha: 0.9),
@@ -220,7 +220,7 @@ class _ReportHeader extends StatelessWidget {
   }
 }
 
-/// CU-63/RNF_U_03: nombre legible de cada acción auditada (CU-60).
+/// CU-63/RNF_U_03: nombre legible de cada acción auditada.
 ///
 /// Los códigos internos (`hito_creado`, `acta_sellada`, …) no le dicen nada
 /// al usuario; el reporte muestra la acción en lenguaje natural y, si
@@ -264,7 +264,7 @@ String accionLegible(String accion) {
   }
 }
 
-/// Fila del reporte: quién · cuándo · dónde · qué (CU-63 paso 4).
+/// Fila del reporte: quién · cuándo · dónde · qué.
 class _AuditRow extends StatelessWidget {
   final int posicion;
   final String actor;

@@ -51,7 +51,7 @@ void main() {
       expect(ready.hitoId, hito.id);
       expect(ready.hitoNombre, 'Hito');
       // Poscondición: entra en flujo de certificación; el estado técnico
-      // sigue En Ejecución hasta completar la doble firma (CU-52+).
+      // sigue En Ejecución hasta completar la doble firma.
       expect(
         (await daos.milestones.getById(hito.id))?.estado,
         MilestoneStatus.enEjecucion,
@@ -185,14 +185,14 @@ void main() {
       bloc.add(AdvanceMilestoneStatus(hitoId: hito.id));
       await expectation;
 
-      expect((bloc.state as MilestonesError).message, contains('CU-50'));
+      expect((bloc.state as MilestonesError).message, contains('doble firma'));
       expect(
         (await daos.milestones.getById(hito.id))?.estado,
         MilestoneStatus.enEjecucion,
       );
     });
 
-    test('deja traza de auditoría de la solicitud (CU-60 transitorio)',
+    test('deja traza de auditoría de la solicitud',
         () async {
       final daos = await openSharedTestDaos('cu50g');
       final hito =
@@ -280,7 +280,7 @@ void main() {
       expect((await dao.getById('h1'))?.estado, MilestoneStatus.enEjecucion);
     });
 
-    testWidgets('los hitos En Ejecución ofrecen Certificar Etapa (CU-50)',
+    testWidgets('los hitos En Ejecución ofrecen Certificar Etapa',
         (tester) async {
       final dao = FakeMilestoneDao();
       dao.seed([

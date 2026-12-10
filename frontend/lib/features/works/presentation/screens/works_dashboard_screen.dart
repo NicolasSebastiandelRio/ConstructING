@@ -190,6 +190,9 @@ class _WorksDashboardScreenState extends State<WorksDashboardScreen> {
         },
         child: Scaffold(
           appBar: AppBar(
+            // Sin flecha de atrás: es la pantalla raíz tras el login y el
+            // 'atrás' solo abria un cartel de cerrar sesión sin sentido.
+            automaticallyImplyLeading: false,
             title: Text(
             _isProfesional ? 'GESTIÓN DE OBRAS' : 'MIS PROYECTOS',
             style: const TextStyle(fontFamily: 'Cinzel', color: AppTheme.accentGold, fontWeight: FontWeight.bold),

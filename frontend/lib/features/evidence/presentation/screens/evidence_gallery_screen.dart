@@ -12,12 +12,12 @@ import '../../domain/entities/evidence.dart';
 import '../../domain/geo/closeness_validator.dart';
 import 'evidence_viewer_screen.dart';
 
-/// Galería de evidencias del hito + Mapa de Relevamiento (CU-40, RF_07).
+/// Galería de evidencias del hito + Mapa de Relevamiento.
 ///
 /// Muestra la dispersión geográfica del relevamiento técnico: extrae las
 /// coordenadas GPS de todas las evidencias guardadas en la BD (paso 2) y
 /// clava un pin por coordenada (paso 4). El ancla geográfica de la obra
-/// (CU-15) se dibuja como pin distinto y sirve de referencia de centrado;
+/// se dibuja como pin distinto y sirve de referencia de centrado;
 /// la cámara encuadra todos los puntos juntos. Sin conectividad para
 /// descargar los tiles muestra la vista en blanco con la alerta de la spec
 /// (Alt. 2.1/2.2).
@@ -25,7 +25,7 @@ class EvidenceGalleryScreen extends StatefulWidget {
   final String hitoId;
   final String hitoNombre;
 
-  /// Ancla geográfica de la obra (CU-15): referencia del mapa y del guard
+  /// Ancla geográfica de la obra: referencia del mapa y del guard
   /// CU-35. Null si la obra no tiene ancla registrada.
   final double? obraLatitud;
   final double? obraLongitud;
@@ -272,7 +272,7 @@ class _EvidenceCard extends StatelessWidget {
 
 /// CU-40 paso 4: vista de mapa con "pines" en cada coordenada de evidencia.
 ///
-/// Referencia del mapa (Sprint 4): el ancla geográfica de la obra (CU-15)
+/// Referencia del mapa (Sprint 4): el ancla geográfica de la obra
 /// se dibuja como pin distinto (bandera) y la cámara encuadra obra +
 /// evidencias juntas ([CameraFit.bounds]). Ya no se centra "a ciegas" en el
 /// primer pin: si el GPS del dispositivo fue impreciso al capturar, el mapa
@@ -336,7 +336,7 @@ class EvidenceMapScreen extends StatelessWidget {
           const Icon(Icons.flag_outlined,
               color: AppTheme.lightBlue, size: 14),
           const SizedBox(width: 4),
-          const Text('Ancla de la obra (CU-15)',
+          const Text('Ancla de la obra',
               style: TextStyle(color: Colors.white70, fontSize: 11)),
           const SizedBox(width: 16),
           const Icon(Icons.camera_alt,
@@ -371,7 +371,7 @@ class EvidenceMapScreen extends StatelessWidget {
       for (final evidence in evidences)
         LatLng(evidence.latitud, evidence.longitud),
     ];
-    // Referencia de centrado: el ancla de la obra (CU-15) si existe; si no,
+    // Referencia de centrado: el ancla de la obra si existe; si no,
     // el primer pin de evidencia.
     final center = (obraLatitud != null && obraLongitud != null)
         ? LatLng(obraLatitud!, obraLongitud!)

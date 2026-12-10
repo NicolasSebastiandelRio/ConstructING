@@ -24,7 +24,7 @@ import '../../gateway/acta_paths.dart';
 import 'certification_event.dart';
 import 'certification_state.dart';
 
-/// Bloc del flujo de certificación legal (CU-51..CU-53, RF_05).
+/// Bloc del flujo de certificación legal.
 ///
 /// CU-51: consulta en BD los registros del hito (fechas, multimedia y
 /// notas) y habilita el lienzo de firma. CU-52: acumula los trazos, valida
@@ -35,7 +35,7 @@ class CertificationBloc extends Bloc<CertificationEvent, CertificationState> {
   final MilestoneLocalDataSource milestoneDao;
   final EvidenceLocalDataSource evidenceDao;
 
-  /// CU-52 paso 2: motor de renderizado del acta (CU-56). Inyectable
+  /// CU-52 paso 2: motor de renderizado del acta. Inyectable
   /// (tests); por defecto es el motor de producción (template oficial).
   final Future<Uint8List> Function(ActaPayload payload) actaGenerator;
 
@@ -46,12 +46,12 @@ class CertificationBloc extends Bloc<CertificationEvent, CertificationState> {
     required String fileName,
   })? persistActa;
 
-  /// Rol del firmante de esta conformidad (CU-52: Profesional/Propietario).
+  /// Rol del firmante de esta conformidad.
   final String firmante;
 
   /// CU-57 (doble firma, RF_05/RNF_C_05): el acta requerirá la conformidad
   /// colegiada de las dos partes. La primera firma queda en espera de la
-  /// segunda antes del sellado (CU-59) y del congelamiento (CU-57). Los
+  /// segunda antes del sellado y del congelamiento. Los
   /// tests legacy de firma simple la inyectan en false.
   final bool requiereDobleFirma;
 
@@ -135,7 +135,7 @@ class CertificationBloc extends Bloc<CertificationEvent, CertificationState> {
         if (hito.estado == MilestoneStatus.certificado) {
           emit(CertificationAlreadySealed(
             message: 'El hito ya fue certificado: su acta con doble firma '
-                'quedó sellada y sus registros congelados (CU-57/CU-59).',
+                'quedó sellada y sus registros congelados.',
             hito: hito,
             evidencias: evidencias,
           ));
@@ -237,7 +237,7 @@ class CertificationBloc extends Bloc<CertificationEvent, CertificationState> {
     on<SignatureConfirmationRequested>(_onSignatureConfirmation);
   }
 
-  /// Rol de la otra parte en la conformidad colegiada (CU-57).
+  /// Rol de la otra parte en la conformidad colegiada.
   static String otraParte(String firmante) => ConformidadRoles.otraParte(firmante);
 
   /// CU-57 (RF_05/RNF_C_05): rol que ABRE la conformidad colegiada. El
@@ -303,8 +303,8 @@ class CertificationBloc extends Bloc<CertificationEvent, CertificationState> {
     await _onFirstSignatureConfirmation(event, emit, current: current);
   }
 
-  /// Valida los trazos vigentes (CU-52 paso 2) y extrae los metadatos
-  /// biométricos (CU-55). Ante trazo inválido informa el rechazo y retorna
+  /// Valida los trazos vigentes y extrae los metadatos
+  /// biométricos. Ante trazo inválido informa el rechazo y retorna
   /// null. Silencioso cuando no hay emisor disponible (etapa de segunda
   /// firma manejada por su llamada).
   Future<StrokeMetadata?> _validatedMetadatos({
@@ -326,8 +326,8 @@ class CertificationBloc extends Bloc<CertificationEvent, CertificationState> {
     return StrokeMetadataExtractor.extract(trazos: strokes);
   }
 
-  /// Etapa 1 (CU-52): conformidad del [firmante]. Con doble firma activa,
-  /// la conformidad queda EN ESPERA de la otra parte (CU-57): el acta aún no
+  /// Etapa 1: conformidad del [firmante]. Con doble firma activa,
+  /// la conformidad queda EN ESPERA de la otra parte: el acta aún no
   /// se compila, sella ni congela, y esta sesión queda BLOQUEADA (el mismo
   /// rol no puede refrendar su propia firma: la segunda firma solo llega
   /// abriendo el resumen con el rol contrario).
@@ -351,7 +351,7 @@ class CertificationBloc extends Bloc<CertificationEvent, CertificationState> {
       // CU-57 paso 2/3: la primera firma se PERSISTE como borrador de
       // conformidad (tabla conformidades_pendientes): la otra parte — en
       // otra sesión o rol — puede retomar el flujo y cerrar el acta. El
-      // lienzo de ESTA sesión queda inhabilitado (CU-53 implícito): el
+      // lienzo de ESTA sesión queda inhabilitado: el
       // cierre colegiado exige la conformidad efectiva de la otra parte.
       await pendingConformidadDao?.save(PendingConformidad(
         hitoId: current.hito.id,
@@ -363,7 +363,7 @@ class CertificationBloc extends Bloc<CertificationEvent, CertificationState> {
         primerFecha: conformidad,
         createdAt: DateTime.now(),
       ));
-      // CU-60: huella de la PRIMERA firma (CU-52). Sin este registro la
+      // CU-60: huella de la PRIMERA firma. Sin este registro la
       // conformidad del profesional no aparecía en el reporte de auditoría
       // hasta que la otra parte cerraba el acta.
       await auditLog.log(
@@ -377,14 +377,14 @@ class CertificationBloc extends Bloc<CertificationEvent, CertificationState> {
       // CU-68 (RF_10): el Módulo de Certificación solicita alertar al
       // Propietario de que el acta está LISTA PARA FIRMAR (paso 1). Se emite
       // cuando la conformidad del profesional ya está registrada —es decir,
-      // cuando el acta realmente queda habilitada para su firma (CU-57)—, no
+      // cuando el acta realmente queda habilitada para su firma—, no
       // antes: avisar al abrir el CU-50 anunciaría una firma que todavía no
       // está disponible.
       await _notificarActaListaParaFirmar(current.hito);
       emit(CertificationAwaitingOtherParty(
         message: 'Su firma como $firmante quedó registrada. La conformidad '
             'colegiada espera la firma de ${otraParte(firmante)} para sellar '
-            'el acta y congelar el hito (CU-57).',
+            'el acta y congelar el hito.',
         hito: current.hito,
         evidencias: current.evidencias,
       ));
@@ -435,7 +435,7 @@ class CertificationBloc extends Bloc<CertificationEvent, CertificationState> {
     if (!check.allowed) {
       // Alt. 2.1/2.2 de la segunda parte: el rechazo conserva la primera
       // firma (la conformidad sigue pendiente, NO se descarta), limpia el
-      // lienzo (CU-53) y pide reintentar con aviso visible.
+      // lienzo y pide reintentar con aviso visible.
       CertificationAudit.logSignatureRejected(hito: pending.hito);
       emit(CertificationSecondSignaturePending(
         primerFirmante: pending.primerFirmante,
@@ -502,7 +502,7 @@ class CertificationBloc extends Bloc<CertificationEvent, CertificationState> {
     if (firmante2 != null && firmante2 == payload.firmante) {
       emit(CertificationError(
         message: 'La conformidad colegiada exige la firma de ambas partes: no '
-            'se sella un acta con el mismo firmante dos veces (CU-57).',
+            'se sella un acta con el mismo firmante dos veces.',
       ));
       return;
     }

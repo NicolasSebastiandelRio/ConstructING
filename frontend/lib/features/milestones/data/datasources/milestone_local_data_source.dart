@@ -4,10 +4,10 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/storage/local_database.dart';
 import '../../domain/entities/milestone.dart';
 
-/// Acceso tipado a hitos y dependencias en la BD local (CU-23/CU-42).
+/// Acceso tipado a hitos y dependencias en la BD local.
 ///
-/// Toda escritura corre en transacción (RNF_C_02) y nace con
-/// `es_sincronizado=false` para la futura sincronización (CU-44, Sprint 4).
+/// Toda escritura corre en transacción y nace con
+/// `es_sincronizado=false` para la futura sincronización.
 class MilestoneLocalDataSource {
   MilestoneLocalDataSource({required LocalDatabase localDatabase, Uuid? uuid})
       : _localDatabase = localDatabase,
@@ -74,7 +74,7 @@ class MilestoneLocalDataSource {
   }
 
   /// CU-25: actualiza descripción/duración/estado de un hito existente.
-  /// CU-57 (RNF_C_05): los permisos de edición están inactivos sobre un
+  /// CU-57: los permisos de edición están inactivos sobre un
   /// hito certificado — sus datos técnicos quedaron grabados en piedra.
   Future<Milestone> update(Milestone milestone) async {
     final db = await _db;
@@ -88,7 +88,7 @@ class MilestoneLocalDataSource {
     if (rows.isNotEmpty &&
         rows.first['estado'] == MilestoneStatus.certificado.label) {
       throw const CacheStorageException(
-        'El hito está certificado: sus datos quedaron congelados por la firma (CU-57).',
+        'El hito está certificado: sus datos quedaron congelados por la firma.',
       );
     }
     try {
@@ -118,7 +118,7 @@ class MilestoneLocalDataSource {
 
   /// CU-27: elimina el hito y sus aristas (las precondiciones las valida el
   /// servicio/bloc: sin progreso, sin evidencias, sin dependencias activas).
-  /// CU-57 (RNF_C_05): el Delete está inactivo sobre un hito certificado.
+  /// CU-57: el Delete está inactivo sobre un hito certificado.
   Future<void> delete(String id) async {
     final db = await _db;
     final rows = await db.query(
@@ -131,7 +131,7 @@ class MilestoneLocalDataSource {
     if (rows.isNotEmpty &&
         rows.first['estado'] == MilestoneStatus.certificado.label) {
       throw const CacheStorageException(
-        'El hito está certificado: sus datos quedaron congelados por la firma (CU-57).',
+        'El hito está certificado: sus datos quedaron congelados por la firma.',
       );
     }
     await db.transaction((txn) async {
@@ -143,7 +143,7 @@ class MilestoneLocalDataSource {
 
   /// CU-57 paso 2 (RF_08, RNF_C_05): congela el hito recién certificado —
   /// actualización lógica a "Certificado" en una transacción inmutable.
-  /// Queda `es_sincronizado=false` para encolar la subida del cierre (CU-44).
+  /// Queda `es_sincronizado=false` para encolar la subida del cierre.
   Future<Milestone> freeze(String hitoId) async {
     final db = await _db;
     final rows = await db.query(
@@ -214,7 +214,7 @@ class MilestoneLocalDataSource {
     );
   }
 
-  /// IDs de los predecesores directos de un hito (CU-24/CU-28/CU-29).
+  /// IDs de los predecesores directos de un hito.
   Future<List<String>> predecessorIds(String hitoId) async {
     final db = await _db;
     final rows = await db.query(
@@ -251,7 +251,7 @@ class MilestoneLocalDataSource {
     });
   }
 
-  /// Cola de sincronización (CU-44 paso 1): hitos con
+  /// Cola de sincronización: hitos con
   /// `es_sincronizado=false` de toda la BD.
   Future<List<Milestone>> listPendingSync() async {
     final db = await _db;
@@ -320,8 +320,7 @@ class MilestoneLocalDataSource {
     return rows.map((r) => r['hito_id'] as String).toList();
   }
 
-  /// Mapa hito → predecesores de toda la obra (CU-24 paso 2 en memoria y
-  /// base del cálculo de ruta crítica CU-29).
+  /// Mapa hito → predecesores de toda la obra.
   Future<Map<String, Set<String>>> dependencyMap(String obraId) async {    final db = await _db;
     final milestones = await db.query(
       'milestones',
