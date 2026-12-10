@@ -46,7 +46,7 @@ import 'advance_status_dialog.dart';
 /// rango de fechas y fecha de finalización estimada en formato DD/MM/AAAA.
 /// La duración restante baja con el paso del tiempo
 /// ([MilestoneScheduleView.remainingDays]) y al modificar un hito el bloc
-/// recalcula las fechas dependientes (CU-29) y notifica al propietario.
+/// recalcula las fechas dependientes y notifica al propietario.
 class MilestonesSection extends StatelessWidget {
   final String obraId;
   final bool isProfesional;
@@ -67,7 +67,7 @@ class MilestonesSection extends StatelessWidget {
   /// lo provee, en tests se omite o se usa un fake).
   final EstimatedEndWriter? scheduleWriter;
 
-  /// Datos maestros del proyecto para el acta (CU-51/CU-56, opcional).
+  /// Datos maestros del proyecto para el acta.
   final String? obraNombre;
 
   /// Inicio de la obra (yyyy-MM-dd) para anclar el roadmap a fechas
@@ -79,7 +79,7 @@ class MilestonesSection extends StatelessWidget {
   final String? propietarioEmail;
   final String? propietarioNombre;
 
-  /// Coordenadas ancla de la obra (CU-15) para el guard de cercanía del
+  /// Coordenadas ancla de la obra para el guard de cercanía del
   /// CU-35. La ficha técnica las provee desde la obra.
   final double? obraLatitud;
   final double? obraLongitud;
@@ -406,7 +406,7 @@ class MilestonesSection extends StatelessWidget {
   }
 
   /// CU-26/CU-50 paso 1: confirma el avance/cierre. El diálogo recibe los
-  /// datos maestros y el rol del firmante para el acta (CU-51/CU-56).
+  /// datos maestros y el rol del firmante para el acta.
   void _openAdvanceDialog(BuildContext context, Milestone milestone) {
     final bloc = BlocProvider.of<MilestonesBloc>(context);
     showDialog(
@@ -461,7 +461,7 @@ class MilestonesSection extends StatelessWidget {
     _recargarHojaDeRuta(bloc);
   }
 
-  /// Recarga la Hoja de Ruta tras volver del flujo de certificación (CU-57).
+  /// Recarga la Hoja de Ruta tras volver del flujo de certificación.
   /// No-op si la sección ya se desmontó (el bloc está cerrado).
   void _recargarHojaDeRuta(MilestonesBloc bloc) {
     if (!bloc.isClosed) {
@@ -897,7 +897,7 @@ class _MilestoneTile extends StatelessWidget {
                 child: Text(
                   isProfesional
                       ? 'CONFORMIDAD REGISTRADA · ESPERANDO FIRMA DEL PROPIETARIO'
-                      : 'ESPERANDO SU FIRMA (CU-57)',
+                      : 'ESPERANDO SU FIRMA',
                   style: TextStyle(
                     color: isProfesional
                         ? AppTheme.lightBlue
@@ -919,7 +919,7 @@ class _MilestoneTile extends StatelessWidget {
             '${milestone.duracionDias} días · ${milestone.estado.label}',
             style: const TextStyle(color: Colors.white54, fontSize: 12),
           ),
-          // Roadmap: rango de fechas y días restantes (CU-29 display).
+          // Roadmap: rango de fechas y días restantes.
           // La fecha de fin estimada = inicio del hito + duración, en
           // formato legible DD/MM/AAAA. Los restantes bajan con el tiempo.
           if (scheduleView != null) ...[

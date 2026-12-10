@@ -23,16 +23,16 @@ typedef VideoControllerFactory = VideoPlayerController Function(
   required bool isLocalFile,
 });
 
-/// Visor de evidencia guardada (CU-40 paso 3, Sprint 4): previsualización
+/// Visor de evidencia guardada: previsualización
 /// de la foto/video al tocar su tarjeta en la galería.
 ///
 /// Orden de fuente del binario:
-/// 1. Caché local ([Evidence.archivo]) mientras no se liberó (CU-44).
+/// 1. Caché local ([Evidence.archivo]) mientras no se liberó.
 /// 2. Nube vía `GET /evidences/:id/file` cuando ya se liberó el caché.
 ///
 /// Si ninguna fuente está disponible (p. ej. la evidencia nunca llegó a
 /// sincronizarse y el caché se liberó) se informa sin romper la vista.
-/// Si la captura no coincidió con el ancla (CU-35 soft-fail), la etiqueta
+/// Si la captura no coincidió con el ancla, la etiqueta
 /// roja de no coincidencia se estampa sobre la imagen.
 class EvidenceViewerScreen extends StatefulWidget {
   final Evidence evidence;
@@ -121,7 +121,7 @@ class _EvidenceViewerScreenState extends State<EvidenceViewerScreen> {
       setState(() {
         _error = 'No se pudo previsualizar la evidencia. '
             'Su archivo local ya se liberó y aún no está '
-            'sincronizada en la nube (CU-44).';
+            'sincronizada en la nube.';
         _loading = false;
       });
       return;
@@ -274,7 +274,7 @@ class _EvidenceViewerScreenState extends State<EvidenceViewerScreen> {
           Text(
             _source == _ViewerSource.local
                 ? 'Fuente: caché local del dispositivo'
-                : 'Fuente: nube (binario sincronizado CU-44/CU-45)',
+                : 'Fuente: nube (binario sincronizado)',
             style: const TextStyle(color: Colors.white38, fontSize: 11),
           ),
           const SizedBox(height: 12),

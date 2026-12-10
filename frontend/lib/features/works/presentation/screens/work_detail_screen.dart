@@ -174,7 +174,7 @@ class _WorkDetailScreenState extends State<WorkDetailScreen> {
               ),
               actions: [
                 // Renderizado condicional: Solo el Profesional ve las opciones
-                // operativas (CU-17, CU-20, CU-21). En archivadas se ocultan:
+                // operativas. En archivadas se ocultan:
                 // la obra es inalterable (poscondición CU-21).
                 if (_isProfesional && current.estado != 'Archivado')
                   PopupMenuButton<String>(
@@ -387,7 +387,7 @@ class _WorkDetailScreenState extends State<WorkDetailScreen> {
                     ),
                     const SizedBox(height: 24),
 
-                    // Hoja de Ruta / Roadmap secuencial (CU-23 + ruta crítica).
+                    // Hoja de Ruta / Roadmap secuencial.
                     // La ruta se ancla a la fecha de inicio del proyecto y al
                     // editar un hito se notifica al propietario.
                     MilestonesSection(
@@ -401,7 +401,7 @@ class _WorkDetailScreenState extends State<WorkDetailScreen> {
                       // alertas (la campana de cada uno lee por usuario).
                       propietarioId: current.propietarioId,
                       profesionalId: current.profesionalId,
-                      // CU-35: ancla geográfica (CU-15) para el guard de
+                      // CU-35: ancla geográfica para el guard de
                       // cercanía de la evidencia.
                       obraLatitud: current.latitud,
                       obraLongitud: current.longitud,
@@ -445,7 +445,7 @@ class _WorkDetailScreenState extends State<WorkDetailScreen> {
     );
   }
 
-  /// Selector de vista del panel de la obra (CU-63/CU-64).
+  /// Selector de vista del panel de la obra.
   Widget _tab(String label, _WorkDetailView vista) => ChoiceChip(
         label: Text(label),
         selected: _vista == vista,
@@ -459,13 +459,11 @@ class _WorkDetailScreenState extends State<WorkDetailScreen> {
       );
 }
 
-/// Vistas del panel de la obra (CU-63 Reporte de Auditoría, CU-64 Línea de
-/// Tiempo y la Hoja de Ruta del CU-23).
+/// Vistas del panel de la obra.
 enum _WorkDetailView { hojaDeRuta, avance, auditoria }
 
 /// CU-20 paso 1: menú de estado con las fases válidas del enum.
-/// El archivado se excluye a propósito (CU-21 exige obra completada y sin
-/// hitos en ejecución, con confirmación propia).
+/// El archivado se excluye a propósito.
 class _StatusDialog extends StatefulWidget {
   final WorkEntity work;
 
@@ -551,7 +549,7 @@ class _StatusDialogState extends State<_StatusDialog> {
                 ),
               const SizedBox(height: 8),
               const Text(
-                'El archivado se realiza desde "Archivar Proyecto" (CU-21).',
+                'El archivado se realiza desde "Archivar Proyecto".',
                 style: TextStyle(color: Colors.white54, fontSize: 11),
               ),
             ],

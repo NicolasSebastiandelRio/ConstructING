@@ -20,18 +20,18 @@ import '../bloc/capture_flow_bloc.dart';
 import '../widgets/evidence_mismatch_banner.dart';
 import 'evidence_editor_screen.dart';
 
-/// Flujo de captura de evidencia in situ (CU-31..CU-41, RF_03).
+/// Flujo de captura de evidencia in situ.
 ///
 /// Pantalla modal sobre el detalle del hito: CU-31 inicializa el entorno
 /// de cámara aislado (solo captura en vivo, sin galería — CU-37); CU-32
 /// captura la foto de avance y CU-33 el video corto; la previsualización
-/// ofrece la nota técnica (CU-39) y el descarte (CU-41) antes de confirmar
-/// el guardado local (CU-42 + encolado CU-44).
+/// ofrece la nota técnica y el descarte antes de confirmar
+/// el guardado local.
 class CaptureFlowScreen extends StatefulWidget {
   final Milestone hito;
   final String obraId;
 
-  /// Coordenadas ancla de la obra (CU-15) para el guard CU-35.
+  /// Coordenadas ancla de la obra para el guard CU-35.
   final double? obraLatitud;
   final double? obraLongitud;
 
@@ -230,7 +230,7 @@ class _ReadyView extends StatelessWidget {
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 32),
             child: Text(
-              'Puede tomar la foto en el momento (entorno aislado, CU-37) o '
+              'Puede tomar la foto en el momento (entorno aislado) o '
               'elegir una imagen existente del dispositivo. En ambos casos '
               'podrá recortarla y girarla antes de guardarla.',
               textAlign: TextAlign.center,
@@ -280,7 +280,7 @@ class _ReadyView extends StatelessWidget {
 }
 
 /// CU-32 paso 4 / CU-33 paso 3: previsualización con la marca pericial,
-/// nota técnica (CU-39, punto de extensión) y descarte (CU-41).
+/// nota técnica y descarte.
 class _PreviewView extends StatefulWidget {
   final EvidenceDraft draft;
 
@@ -323,9 +323,9 @@ class _PreviewViewState extends State<_PreviewView> {
                             fit: BoxFit.contain,
                             height: 320,
                           )
-                        // Sprint 4 (CU-33 paso 4): la preview del video ahora es
+                        // Sprint 4: la preview del video ahora es
                         // REPRODUCIBLE (antes solo un ícono estático): permite
-                        // verificar la toma antes de descartar (CU-41).
+                        // verificar la toma antes de descartar.
                         : _VideoPreviewPlayer(
                             path: draft.path,
                             marcaTexto: draft.marcaTexto,
@@ -342,7 +342,7 @@ class _PreviewViewState extends State<_PreviewView> {
             const Text(
               'La captura quedó fuera del radio perimetral (±200 m) del ancla '
               'de la obra, por eso la evidencia queda etiquetada en rojo. '
-              'Puede guardarse igual (CU-35 soft-fail).',
+              'Puede guardarse igual.',
               style: TextStyle(color: AppTheme.primaryRed, fontSize: 11),
             ),
           ],
@@ -358,7 +358,7 @@ class _PreviewViewState extends State<_PreviewView> {
             maxLines: 2,
             style: const TextStyle(color: Colors.white),
             decoration: InputDecoration(
-              labelText: 'Añadir nota técnica (CU-39)',
+              labelText: 'Añadir nota técnica',
               hintText: 'Ej: Fisura menor en viga V3',
               prefixIcon: const Icon(Icons.sticky_note_2_outlined,
                   color: AppTheme.accentGold),
@@ -395,11 +395,11 @@ class _PreviewViewState extends State<_PreviewView> {
 }
 
 /// Alt. de CU-31/32/33/34/38: alerta visual con el mensaje exacto y
-/// opción de reintentar (CU-41).
+/// opción de reintentar.
 class _VideoPreviewPlayer extends StatefulWidget {
   final String path;
 
-  /// Marca pericial (CU-36): se presenta como overlay de reproducción,
+  /// Marca pericial: se presenta como overlay de reproducción,
   /// tal como define DataStamp para video (la banda del video no es
   /// editable en memoria).
   final String marcaTexto;
@@ -486,7 +486,7 @@ class _VideoPreviewPlayerState extends State<_VideoPreviewPlayer> {
               : controller.value.aspectRatio,
           child: VideoPlayer(controller),
         ),
-        // Marca pericial estampada como overlay (CU-36 + video).
+        // Marca pericial estampada como overlay.
         Positioned(
           left: 0,
           right: 0,
@@ -573,7 +573,7 @@ class _PreviewVideoControlsState extends State<_PreviewVideoControls> {
 }
 
 /// Alt. de CU-31/32/33/34/35/38: alerta visual con el mensaje exacto y
-/// opción de reintentar (CU-41).
+/// opción de reintentar.
 class _FailureView extends StatelessWidget {
   final String message;
 

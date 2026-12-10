@@ -93,7 +93,7 @@ void main() {
 
       await _pump(tester, isProfesional: false, pendientes: pendientes);
 
-      expect(find.text('ESPERANDO SU FIRMA (CU-57)'), findsOneWidget);
+      expect(find.text('ESPERANDO SU FIRMA'), findsOneWidget);
       expect(find.byTooltip('Firmar conformidad (Propietario)'), findsOneWidget);
       // El Propietario nunca "certifica la etapa": eso es del profesional.
       expect(find.byTooltip('Certificar etapa'), findsNothing);

@@ -5,10 +5,10 @@ import '../../../../core/storage/local_database.dart';
 import '../../../milestones/domain/entities/milestone.dart';
 import '../../domain/entities/evidence.dart';
 
-/// Acceso tipado a la evidencia pericial en la BD local (CU-42, RF_03).
+/// Acceso tipado a la evidencia pericial en la BD local.
 ///
-/// Toda escritura corre en transacción (RNF_C_02) y nace con
-/// `es_sincronizado=false` para el motor de sincronización (CU-44).
+/// Toda escritura corre en transacción y nace con
+/// `es_sincronizado=false` para el motor de sincronización.
 class EvidenceLocalDataSource {
   EvidenceLocalDataSource({required LocalDatabase localDatabase, Uuid? uuid})
       : _localDatabase = localDatabase,
@@ -39,14 +39,14 @@ class EvidenceLocalDataSource {
     final estado = rows.isEmpty ? null : rows.first['estado'] as String?;
     if (estado == MilestoneStatus.certificado.label) {
       throw const CacheStorageException(
-        'El hito está certificado: su evidencia quedó congelada por la firma (CU-57).',
+        'El hito está certificado: su evidencia quedó congelada por la firma.',
       );
     }
   }
 
   /// CU-32 paso 6 / CU-33 paso 4 (vía CU-42): persiste la evidencia con el
   /// flag `es_sincronizado=false` — queda encolada para el CU-44. El flag
-  /// `fueraDeObra` (CU-35 soft-fail) viaja con la fila para que la galería
+  /// `fueraDeObra` viaja con la fila para que la galería
   /// estampe la etiqueta roja de no coincidencia.
   Future<Evidence> create({
     required String hitoId,
@@ -70,7 +70,7 @@ class EvidenceLocalDataSource {
     }
     if (checksum.trim().isEmpty) {
       throw const CacheStorageException(
-          'La evidencia requiere su checksum de integridad (CU-45).');
+          'La evidencia requiere su checksum de integridad.');
     }
     final evidence = Evidence(
       id: _uuid.v4(),
@@ -105,7 +105,7 @@ class EvidenceLocalDataSource {
     return evidence;
   }
 
-  /// Galería de evidencias del hito (CU-40 paso 2: fuente del mapa).
+  /// Galería de evidencias del hito.
   Future<List<Evidence>> listByHito(String hitoId) async {
     final db = await _db;
     final rows = await db.query(
@@ -131,7 +131,7 @@ class EvidenceLocalDataSource {
     return rows.length;
   }
 
-  /// Todas las evidencias de la obra (CU-40 a nivel de obra, si se requiere).
+  /// Todas las evidencias de la obra.
   Future<List<Evidence>> listByObra(String obraId) async {
     final db = await _db;
     final rows = await db.query(
@@ -143,7 +143,7 @@ class EvidenceLocalDataSource {
     return rows.map(Evidence.fromLocalDb).toList();
   }
 
-  /// Cola de sincronización (CU-44 paso 1): registros con
+  /// Cola de sincronización: registros con
   /// `es_sincronizado=false` de toda la BD.
   Future<List<Evidence>> listPendingSync() async {
     final db = await _db;

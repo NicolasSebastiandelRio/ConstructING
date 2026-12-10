@@ -23,7 +23,7 @@ import '../bloc/certification_event.dart';
 import '../bloc/certification_state.dart';
 import '../widgets/signature_pad.dart';
 
-/// Pantalla de pre-certificación (CU-51, RF_05).
+/// Pantalla de pre-certificación.
 ///
 /// Paso 2: consulta en BD todos los registros asociados al hito (fechas,
 /// multimedia y notas) y los despliega consolidados (paso 3). Paso 4:
@@ -33,11 +33,11 @@ import '../widgets/signature_pad.dart';
 class CertificationSummaryScreen extends StatefulWidget {
   final String hitoId;
 
-  /// Datos maestros del proyecto para el acta (CU-56, opcional).
+  /// Datos maestros del proyecto para el acta.
   final String? obraNombre;
   final String? propietarioNombre;
 
-  /// Rol del firmante de esta conformidad (CU-52): "Profesional" o
+  /// Rol del firmante de esta conformidad: "Profesional" o
   /// "Propietario" (default: Profesional).
   final String? firmante;
 
@@ -50,14 +50,14 @@ class CertificationSummaryScreen extends StatefulWidget {
   final MilestoneLocalDataSource? milestoneDao;
   final EvidenceLocalDataSource? evidenceDao;
 
-  /// Seams de generación/persistencia del acta (CU-55/CU-56, tests).
+  /// Seams de generación/persistencia del acta.
   final Future<Uint8List> Function(ActaPayload payload)? actaGenerator;
   final Future<String> Function({
     required Uint8List bytes,
     required String fileName,
   })? persistActa;
 
-  /// Tabla de certificaciones (CU-59); en producción se crea sobre la BD local.
+  /// Tabla de certificaciones; en producción se crea sobre la BD local.
   final CertificationLocalDataSource? certificationDao;
 
   /// CU-57: borrador de la primera firma (doble firma). Inyectable en
@@ -160,7 +160,7 @@ class _CertificationSummaryScreenState
   }
 
   /// Resuelve el nombre completo del usuario autenticado desde el `AuthBloc`
-  /// global (CU-56/CU-57: se anota bajo su rúbrica). Null si no hay sesión
+  /// global. Null si no hay sesión
   /// legible (tests aislados sin provider, o plataforma sin secure storage)
   /// — en ese caso el flujo sigue igual, solo sin el nombre estampado.
   String? _nombreDeSesion() {
@@ -243,7 +243,7 @@ class _CertificationSummaryScreenState
   }
 }
 
-/// Resumen consolidado (CU-51 paso 3) + lienzo de conformidad (paso 4).
+/// Resumen consolidado + lienzo de conformidad (paso 4).
 class _SummaryBody extends StatelessWidget {
   final CertificationSummaryReady state;
 
@@ -339,7 +339,7 @@ class _SummaryBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'CU-57 · Firma de ${pendiente.primerFirmante} registrada. '
+                  'Firma de ${pendiente.primerFirmante} registrada. '
                   'La conformidad es colegiada: falta la firma de '
                   '${CertificationBloc.otraParte(pendiente.primerFirmante)} '
                   'para sellar el acta y congelar el hito.',
@@ -381,7 +381,7 @@ class _SummaryBody extends StatelessWidget {
                       fontSize: 12,
                       fontWeight: FontWeight.bold),
                 ),
-                // CU-56: acta compilada en el caché local (CU-54 la descarga).
+                // CU-56: acta compilada en el caché local.
                 if (captured.actaPath != null)
                   Text(
                     'Acta de conformidad generada: lista para descargar.',
@@ -438,7 +438,7 @@ class _SummaryBody extends StatelessWidget {
   }
 }
 
-/// Aviso de bloqueo del flujo colegiado (CU-57): explica por qué el lienzo
+/// Aviso de bloqueo del flujo colegiado: explica por qué el lienzo
 /// de firma NO está disponible en el estado vigente.
 class _CertificationBlockBanner extends StatelessWidget {
   final String title;
@@ -494,7 +494,7 @@ class _CertificationBlockBanner extends StatelessWidget {
   }
 }
 
-/// Tarjeta de datos del hito (CU-51 paso 2).
+/// Tarjeta de datos del hito.
 class _HitoSummaryCard extends StatelessWidget {
   final Milestone hito;
 
@@ -559,7 +559,7 @@ class _HitoSummaryCard extends StatelessWidget {
   }
 }
 
-/// Fila de evidencia del resumen (CU-51 paso 2: fecha, multimedia y nota).
+/// Fila de evidencia del resumen.
 class _EvidenceSummaryTile extends StatelessWidget {
   final Evidence evidence;
 
@@ -608,7 +608,7 @@ class _EvidenceSummaryTile extends StatelessWidget {
                           color: Colors.white70, fontSize: 11)),
                 if (evidence.fueraDeObra)
                   const Text(
-                    'Captura fuera del perímetro de la obra (CU-35)',
+                    'Captura fuera del perímetro de la obra',
                     style: TextStyle(
                         color: AppTheme.primaryRed,
                         fontSize: 10,

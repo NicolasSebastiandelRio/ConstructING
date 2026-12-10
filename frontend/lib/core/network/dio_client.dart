@@ -19,8 +19,12 @@ class DioClient {
     _dio = Dio(
       BaseOptions(
         baseUrl: baseUrl,
-        connectTimeout: const Duration(seconds: 10),
-        receiveTimeout: const Duration(seconds: 10),
+        connectTimeout: const Duration(seconds: 15),
+        // La subida de evidencias viaja como JSON con el binario en base64
+        // (hasta ~700 KB por bloque, videos de 15 MB): con 10 s de recepción
+        // una red lenta cortaba la subida y la evidencia quedaba "pendiente".
+        sendTimeout: const Duration(seconds: 60),
+        receiveTimeout: const Duration(seconds: 60),
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
