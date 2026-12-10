@@ -114,6 +114,22 @@ class SyncEngine {
         pendientes++;
         debugPrint('CU-45 Alt.: la evidencia ${evidence.id} se retransmitirá.');
       } catch (e) {
+        // Binario perdido: en web la evidencia se guarda como `blob:` del
+        // navegador y esa URL muere al recargar la página. Sin el archivo no
+        // hay nada que subir: se marca como resuelta para que no quede
+        // "pendiente" para siempre (el registro y su checksum se conservan).
+        final archivo = evidence.archivo;
+        final msg = e.toString().toLowerCase();
+        final perdido = archivo.startsWith('blob:') &&
+            (msg.contains('blob') || msg.contains('revoked'));
+        if (perdido) {
+          await evidences.markSynced(evidence.id);
+          debugPrint(
+            'Sync: evidencia ${evidence.id} sin binario (blob liberado); '
+            'se conserva el registro y deja de contarse como pendiente.',
+          );
+          continue;
+        }
         debugPrint('CU-44 Alt. 2.2: evidencia ${evidence.id} queda pendiente: $e');
         pendientes++;
       }
